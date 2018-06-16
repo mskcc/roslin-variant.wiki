@@ -1,1 +1,1 @@
-Welcome to the roslin-variants wiki!
+[Roslin-Variants-v2.2](https://github.com/mskcc/roslin-variants/wiki/Roslin-Variants-v2.2) - Documentation for end-users of results from Roslin Variant pipeline `v2.2.*`
