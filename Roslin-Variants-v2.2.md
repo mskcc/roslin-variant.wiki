@@ -1,3 +1,5 @@
+# Roslin Variants v2.2
+
 Roslin is a **cancer informatics pipeline** maintained by the [Platform Informatics](https://ilab.mskcc.org/service_center/show_external/4165) group at the [Center for Molecular Oncology](https://www.mskcc.org/research-programs/molecular-oncology) (CMO). Its [workflow for targeted-variants](https://github.com/mskcc/roslin-variants) is capable of variant calling, annotation, and analysis of data from 341, 410, or 468 gene MSK-IMPACT assays [1], IMPACT+, HemePACT, and various exome capture kits. Additional workflows for xenograft, cell-free DNA, whole genome, and RNA-seq are planned for 2018.
 
 Roslin builds on prior work by the [Bioinformatics Core](https://www.mskcc.org/research-advantage/core-facilities/bioinformatics), [Clinical Bioinformatics](https://www.mskcc.org/msk-impact), and [Computational Oncology](https://www.mskcc.org/departments/epidemiology-biostatistics/computational-oncology) groups, and continues to rely on their accumulated experience and expertise, with emphasis on these features:
@@ -8,18 +10,20 @@ Portable - Install Roslin and process new datasets with minimal fuss on laptops,
 
 Most of these goals are accomplished using [UCSC's Toil](https://cgl.genomics.ucsc.edu/toil) [2], a cross-platform workflow management system that uses the [Common Workflow Language](https://www.commonwl.org) (CWL), a workflow definition standard promoted by the [Global Alliance for Genomics and Health](https://www.ga4gh.org) (GA4GH).
 
-## Manifest of Roslin output files `v2.2`
+## Manifest of Roslin output files `v2.2.2`
 
 The output of the Roslin pipeline consists of the following folders at the main project level. `$ROOT` is the path to the top of the output hierarchy and in that folder the output is organized as follows:
 
 - `$ROOT/results`: Primary results directory, most users should look here first.
 - `$ROOT/docs`: Documentation and pipeline parameters, settings versions.
-- `$ROOT/bams`: BAM files with indices 
+- `$ROOT/bams`: BAM files with indices
 - `$ROOT/output`: Detailed output of the pipeline
 
 ### `$ROOT/docs`
-
 This folder contains documentation about the output and pipeline and also the parameters used in this specific run of the pipeline. The input arguments/parameters are in the folder: `inputs`. A PDF copy of this file is in this folder `manifest.pdf`. This version of the documentation will match the pipeline version run.
+
+
+The docs folder has a subfolder `qc` with a PDF of some of the core QC-metrics (full metric output is in the `output`) folder. The file is `${projNo}_QC_Report.pdf`.
 
 The input folder has the following files:
 
@@ -27,58 +31,76 @@ The input folder has the following files:
 
 - `settings` - Version information of Roslin pipeline and Roslin core
 
-- `$projNo_request.txt` - Relevant information from the original iLabs request
+- `${projNo}_request.txt` - Relevant information from the original iLabs request
 
-- `$projNo_sample_mapping.txt` - Maps samples to the folders containing their FASTQs
+- `${projNo}_sample_mapping.txt` - Maps samples to the folders containing their FASTQs
 
-- `$projNo_sample_pairing.txt` - Pairs tumors to normals for somatic variant calling
+- `${projNo}_sample_pairing.txt` - Pairs tumors to normals for somatic variant calling
 
-- `$projNo_sample_grouping.txt` - Groups samples that belong to the same patient
+- `${projNo}_sample_grouping.txt` - Groups samples that belong to the same patient
 
-- `$projNo_sample_data_clinical.txt` - Patient/sample data from the investigator
+- `${projNo}_sample_data_clinical.txt` - Patient/sample data from the investigator
+
 
 ### `$ROOT/results`
 
-The files in this folder all start with a prefix which is the project number (e.g.; `Proj_01234`), here we will denote that with `$projNo`. There are three primary results types given: mutations, copy number (using the FACETS algorithm), and fusions.
+The files in this folder all start with a prefix which is the project number (e.g.; `Proj_01234`), here we will denote that with `$projNo`. There are three primary results types given: mutations, copy number (using the FACETS algorithm), and fusions. Each results type is in its own folder: `variants`, `copyNumber`, `rearrangements`
 
-#### Mutations
+#### `$ROOT/results/variants`
 
-- `$projNo.muts.maf`: While there are a number of mutation containing files in both MAF and VCF format this file is the primary list of all somatic mutations that passed the standard filters. It is constructed as follows:
+There are two primary `MAF` files in the `$ROOT/results/variants` folder: The _portal_ (DMP) MAF and the _analysis_ MAF. The _portal_ MAF contains a subset of the events that are in the _analysis_ MAF. The steps to creating the _analysis_ MAF are as follows:
 
-    - Merge all sample level MAF's (which are in `$ROOT/output/maf`)
+    - Merge all sample level MAFs (which are in `$ROOT/output/maf`)
 
-	- Remove events that are tag as false-positives
+	- Remove events that are tag as false-positives and any from cmo_fillout.
 
-	- Remove splice region variants in non-coding genes, or those that are >3bp into introns. For indels, use the closest distance to the nearby splice junction.
+	- Remove splice region variants in non-coding genes, or those that are >3bp into introns.
+        - For indels, use the closest distance to the nearby splice junction.
 
-	- all non-coding events except interesting ones like TERT promoter mutations.
+	- Remove all non-coding events except interesting ones like TERT promoter mutations.
+
+
+The _portal_ MAF then applies the following additional filters.
+
+    - Remove silent aka synonymous mutations
+
+    - Remove genes without Entrez IDs, usually non-coding genes
+
+    - Remove intronic splice region mutations i.e. >2bp into introns
+
+    - For IMPACT/HemePACT runs, apply MSK-IMPACT cutoffs:
+        - Total depth >= 20
+	    - Allele Depth `>=10` for non-hotspots, `>=8` for hotspots
+		- VAF `>=5%` for non-hotspots, VAF `>=2%` for hotspots
+        - Length f Indel or ONP < 30bps
+
 
 #### Copy Number
 
-Output from the FACETS copy number method. 
+Output from the FACETS copy number method.
 
-- `$projNo.gene.cna.txt`: Unified (all samples) gene level calls file. 
+- `${projNo}.hisens.gene.cna.txt`: Unified (all samples) gene level calls file.
 
-- `$projNo.seg.cna.txt`: Unified segmentation file in IGV format. 
+- `${projNo}.hisens.seg.cna.txt`: Unified segmentation file in IGV format.
 
-Facets was run in a two pass mode: Pass (1) was to option purity estimates with coarse grain parameters to get large features accurately and pass (2) with hi-sensitivity parameters to increase spatial resolution. For each pass there are four output files consolidated over all samples
+Facets was run in a two pass mode: Pass (1) was to option purity estimates with coarse grain parameters to get large features accurately and pass (2) with hi-sensitivity parameters to increase spatial resolution. In the results folder we have only the output from the hisens pass (the purity pass) is available in the full output folder.
 
-- `$projNo.(purity|hisens).Parameters.out` - The run parameters used for the specific pass
-- `$projNo.(purity|hisens).SamplesValues.out` - Sample level output from the Facets algorithm.
-- `$projNo.(purity|hisens).CNCF.pdf` - Plots of the bi-segmentation profiles and integer copy number calls
-- `$projNo.(purity|hisens).cncf.txt` - Segment level copy number and cell fraction and integer copy number. 
+- `${projNo}.purity.Parameters.out` - The run parameters used for the specific pass
+- `${projNo}.purity.SamplesValues.out` - Sample level output from the Facets algorithm.
+- `${projNo}.purity.CNCF.pdf` - Plots of the bi-segmentation profiles and integer copy number calls
+- `${projNo}.purity.cncf.txt` - Segment level copy number and cell fraction and integer copy number.
 
 #### Fusions
 
-- `$projNo.fusions.txt` - Filtered fusion calls. Calls were filtered to a white list of previously seen fusion from the MSK-IMPACT series.
+- `${projNo}.fusions.txt` - Filtered fusion calls. Calls were filtered to include fusions that are on a _white-list_ derived from OncoKB fusion1 (http://oncokb.org/api/v1/variants/lookup?variant=fusion) and _also_ have a precise breakpoint.
 
 ### `$ROOT/bams`
 
-The fully processed (markduplicated,realigned,recalibrated) BAM files for the project with indices
+The fully processed (markduplicated,realigned,recalibrated) BAM files for the project with indices. _N.B._ the two copies of the index files (`.bai` and `.bam.bai`) are _indentical_, both are provide because certian bioinformatics tools will only recognize one or the other.
 
 ### `$ROOT/output`
 
-The output folder contains a comprehensive set of output files from the pipeline; a verbose results folder. 
+The output folder contains a comprehensive set of output files from the pipeline; a verbose results folder.
 
 #### `$ROOT/output/maf`
 
@@ -103,9 +125,9 @@ The output folder contains a comprehensive set of output files from the pipeline
 
 #### `$ROOT/output/portal`
 
-This directory contains the files used for upload to the portal and contain the exact same events displayed in the portal. 
+This directory contains the files used for upload to the portal and contain the exact same events displayed in the portal.
 
-- `data_mutations_extended.txt` - The subset of mutations that the portal will display. It starts with the events from the main results maf (`$projNo.muts.maf`) and then applies the following filters:
+- `data_mutations_extended.txt` - The subset of mutations that the portal will display. It starts with the events from the main results maf (`${projNo}.muts.maf`) and then applies the following filters:
 
     - Remove silent aka synonymous muts
 
@@ -114,7 +136,7 @@ This directory contains the files used for upload to the portal and contain the 
     - Remove intronic splice region muts i.e. >2bp into introns
 
     - For IMPACT/HemePACT runs, apply DMP cutoffs:
-	    - Allele Depth `>=8` 
+	    - Allele Depth `>=8`
 		- VAF `>=5%` for non-hotspots, VAF `>=2%` for hotspots
 
 - `data_clinical.txt` - Clinical data per patient/sample to display in the portal
@@ -186,7 +208,7 @@ GATK BaseRecalibrator is used to detect systematic errors in base quality scores
 ### Module 3 - Variant Calling
 Roslin uses multiple variant callers in combination to detect somatic mutations.
 
-Variant calling was performed in paired tumor/normal mode using MuTect v1.1.4 [8] for single nucleotide variants (SNV). Pindel v0.2.5a7 [9] is used for small insertions and deletions (indels). Vardict v1.5.1 [10] is an ultra sensitive variant caller to report both SNVs and indels. 
+Variant calling was performed in paired tumor/normal mode using MuTect v1.1.4 [8] for single nucleotide variants (SNV). Pindel v0.2.5a7 [9] is used for small insertions and deletions (indels). Vardict v1.5.1 [10] is an ultra sensitive variant caller to report both SNVs and indels.
 
 MuTect parameters:
             --totaldepth 5 #tumor total depth threshold
@@ -206,15 +228,15 @@ Pindel parameters:
             --max_var_len 200 #max length of indels
             --max_hom_len 5 #max length of micro-homology at indel breakpoint
 
-In addition, copy-number variants including chromosomal instability (CIS) and whole-genome doubling (WGD) were called using FACETS [11]. Microsatellite instability is also detected using Msisensor msi [12]. 
+In addition, copy-number variants including chromosomal instability (CIS) and whole-genome doubling (WGD) were called using FACETS [11]. Microsatellite instability is also detected using Msisensor msi [12].
 
-The vcfs generated by MuTect, Vardict, and Pindel are combined (need to detail). 
+The vcfs generated by MuTect, Vardict, and Pindel are combined (need to detail).
 
 ### Module 4 - Variant Filtering & Annotation
-Resulting variants were annotated using vcf2maf v1.6.14 [13] which uses Ensembl’s Variant Effect Predictor v86. Additional filtering is done to make sure complex variants (substitution with >1 bps replaced/deleted/inserted by another >1 bps ) are called correctly. Roslin also flags false-positive somatic calls using ngs_filters v1.2.1 [14]. 
+Resulting variants were annotated using vcf2maf v1.6.14 [13] which uses Ensembl’s Variant Effect Predictor v86. Additional filtering is done to make sure complex variants (substitution with >1 bps replaced/deleted/inserted by another >1 bps ) are called correctly. Roslin also flags false-positive somatic calls using ngs_filters v1.2.1 [14].
 
 ### Module 5 - QC Metrics
-A project report is generated detailing the different quality calls used and measured in the analysis. Roslin uses the following Picard metrics: 
+A project report is generated detailing the different quality calls used and measured in the analysis. Roslin uses the following Picard metrics:
 CollectAlignmentSummaryMetrics
 CollectHsMetrics
 CollectInsertSizeMetrics
@@ -222,7 +244,7 @@ CollectMultipleMetrics
 CollectGcBiasMetrics
 DepthOfCoverage
 
-These will provide in great detail samples with low coverage, duplication rates, sample mismatches, read quality, etc. 
+These will provide in great detail samples with low coverage, duplication rates, sample mismatches, read quality, etc.
 
 ### Module 6 - Structural Variants
 Somatic structural aberrations were identified using DELLY v0.7.7 [15].
@@ -242,7 +264,7 @@ DELLY parameters:
         --rddup 1.20000005 # min. read-depth ratio of carrier vs. non-carrier for a duplication
 
 ## References
- 
+
 1. Cheng, D. T., Mitchell, T. N., Zehir, A., Shah, R. H., Benayed, R., Syed, A., ... & Brannon, A. R. (2015). Memorial Sloan Kettering-Integrated Mutation Profiling of Actionable Cancer Targets (MSK-IMPACT): a hybridization capture-based next-generation sequencing clinical assay for solid tumor molecular oncology. The Journal of molecular diagnostics, 17(3), 251-264.
 2. Vivian, J., Rao, A. A., Nothaft, F. A., Ketchum, C., Armstrong, J., Novak, A., … Paten, B. (2017). Toil enables reproducible, open source, big biomedical data analyses. Nature Biotechnology, 35(4), 314–316. http://doi.org/10.1038/nbt.3772
 3. Krueger, F. (2015). Trim galore. A wrapper tool around Cutadapt and FastQC to consistently apply quality and adapter trimming to FastQ files.
