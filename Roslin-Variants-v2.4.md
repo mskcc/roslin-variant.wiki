@@ -1,4 +1,4 @@
-# Roslin Variants v2.2
+# Roslin Variants v2.4
 
 Roslin is a **cancer informatics pipeline** maintained by the [Platform Informatics](https://ilab.mskcc.org/service_center/show_external/4165) group at the [Center for Molecular Oncology](https://www.mskcc.org/research-programs/molecular-oncology) (CMO). Its [workflow for targeted-variants](https://github.com/mskcc/roslin-variants) is capable of variant calling, annotation, and analysis of data from 341, 410, or 468 gene MSK-IMPACT assays [1], IMPACT+, HemePACT, and various exome capture kits. Additional workflows for xenograft, cell-free DNA, whole genome, and RNA-seq are planned for 2018.
 
@@ -10,7 +10,7 @@ Portable - Install Roslin and process new datasets with minimal fuss on laptops,
 
 Most of these goals are accomplished using [UCSC's Toil](https://cgl.genomics.ucsc.edu/toil) [2], a cross-platform workflow management system that uses the [Common Workflow Language](https://www.commonwl.org) (CWL), a workflow definition standard promoted by the [Global Alliance for Genomics and Health](https://www.ga4gh.org) (GA4GH).
 
-## Manifest of Roslin output files `v2.2.2`
+## Manifest of Roslin output files `v2.4.1`
 
 The output of the Roslin pipeline consists of the following folders at the main project level. `$ROOT` is the path to the top of the output hierarchy and in that folder the output is organized as follows:
 
@@ -181,18 +181,18 @@ This directory contains the files used for upload to the portal and contain the 
 ### Version info
 
 ~~~~bash
-export ROSLIN_PIPELINE_DESCRIPTION="Roslin Variant Pipeline v2.2.0"
+export ROSLIN_PIPELINE_DESCRIPTION="Roslin Variant Pipeline v2.4.1"
 
 # Roslin pipeline name/version
 export ROSLIN_PIPELINE_NAME="variant"
-export ROSLIN_PIPELINE_VERSION="2.2.0"
+export ROSLIN_PIPELINE_VERSION="2.4.1"
 
 # which version of Roslin Core is required?
-export ROSLIN_CORE_MIN_VERSION="2.0.2"
-export ROSLIN_CORE_MAX_VERSION="2.0.2"
+export ROSLIN_CORE_MIN_VERSION="2.0.5"
+export ROSLIN_CORE_MAX_VERSION="2.0.5"
 
 # cmo
-export ROSLIN_CMO_VERSION="1.9.8"
+export ROSLIN_CMO_VERSION="1.9.10"
 ~~~~
 
 ## Modules in the Roslin Targeted-Variants Workflow
