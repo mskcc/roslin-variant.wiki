@@ -1,4 +1,4 @@
-# Roslin Variants v2.4 (CMO Sucks)
+# Roslin Variants v2.4
 
 Roslin is a **cancer informatics pipeline** maintained by the [Platform Informatics](https://ilab.mskcc.org/service_center/show_external/4165) group at the [Center for Molecular Oncology](https://www.mskcc.org/research-programs/molecular-oncology) (CMO). Its [workflow for targeted-variants](https://github.com/mskcc/roslin-variants) is capable of variant calling, annotation, and analysis of data from 341, 410, or 468 gene MSK-IMPACT assays [1], IMPACT+, HemePACT, and various exome capture kits. Additional workflows for xenograft, cell-free DNA, whole genome, and RNA-seq are planned for 2018.
 
