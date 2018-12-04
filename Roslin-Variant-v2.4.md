@@ -14,12 +14,41 @@ Most of these goals are accomplished using [UCSC's Toil](https://cgl.genomics.uc
 
 The output of the Roslin pipeline consists of the following folders at the main project level. `$ROOT` is the path to the top of the output hierarchy and in that folder the output is organized as follows:
 
-- `$ROOT/results`: Primary results directory, most users should look here first.
-- `$ROOT/docs`: Documentation and pipeline parameters, settings versions.
-- `$ROOT/bams`: BAM files with indices
-- `$ROOT/output`: Detailed output of the pipeline
+- `$ROOT/analysis`: Analyst ready maf file and facet copy number files
+- `$ROOT/bam`: BAM files with indices
+- `$ROOT/facets`: Sample level facet files 
+- `$ROOT/inputs`: MPGR files and data clinical files
+- `$ROOT/log`: Roslin pipeline logfiles 
+- `$ROOT/maf`: Sample level maf files
+- `$ROOT/portal`: Portal ready files
+- `$ROOT/qc`: Quality metrics, used in QCPDF
+- `$ROOT/vcf`: Sample level vcf files from each variant caller used
 
-### `$ROOT/docs`
+### `$ROOT/analysis`
+- `${projNo}.muts.maf` - Small substitutions and indels in MAF format. False positives have a non-PASS tag in the FILTER column, and “fillout” rows (allele counts per event in other samples) are tagged “None” in the Mutation_Status column.
+
+- `${projNo}.seg.cna.txt` - Sample x Segment matrix containing `num.mark` and `seg.mean`
+
+- `${projNo}.gene.cna.txt` - Sample x Gene matrix listing discretized copy number alterations
+
+### `$ROOT/bams`
+
+The fully processed (markduplicated,realigned,recalibrated) BAM files for the project with indices. _N.B._ the two copies of the index files (`.bai` and `.bam.bai`) are _indentical_, both are provide because certian bioinformatics tools will only recognize one or the other.
+
+### `$ROOT/facets`
+
+- `*_hisens.CNCF.png` - A plot for genome-wide integer copy-number (CN) per Facets
+
+- `*_hisens.cncf.txt` - Stats per segment with sufficient data for CN estimation
+
+- `*_hisens.seg` - Segmented copy-number data listing log-ratios
+
+- `*_purity.*` - All the files above, for the run of facets that estimated purity
+
+- `*.dat.gz` - Raw read counts across SNPs, in case a Facets refit is necessary
+
+### `$ROOT/inputs`
+
 This folder contains documentation about the output and pipeline and also the parameters used in this specific run of the pipeline. The input arguments/parameters are in the folder: `inputs`. A PDF copy of this file is in this folder `manifest.pdf`. This version of the documentation will match the pipeline version run.
 
 
@@ -93,10 +122,6 @@ Facets was run in a two pass mode: Pass (1) was to option purity estimates with 
 #### Fusions
 
 - `${projNo}.fusions.txt` - Filtered fusion calls. Calls were filtered to include fusions that are on a _white-list_ derived from OncoKB fusion1 (http://oncokb.org/api/v1/variants/lookup?variant=fusion) and _also_ have a precise breakpoint.
-
-### `$ROOT/bams`
-
-The fully processed (markduplicated,realigned,recalibrated) BAM files for the project with indices. _N.B._ the two copies of the index files (`.bai` and `.bam.bai`) are _indentical_, both are provide because certian bioinformatics tools will only recognize one or the other.
 
 ### `$ROOT/output`
 
