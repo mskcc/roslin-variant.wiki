@@ -49,16 +49,7 @@ The fully processed (markduplicated,realigned,recalibrated) BAM files for the pr
 
 ### `$ROOT/inputs`
 
-This folder contains documentation about the output and pipeline and also the parameters used in this specific run of the pipeline. The input arguments/parameters are in the folder: `inputs`. A PDF copy of this file is in this folder `manifest.pdf`. This version of the documentation will match the pipeline version run.
-
-
-The docs folder has a subfolder `qc` with a PDF of some of the core QC-metrics (full metric output is in the `output`) folder. The file is `${projNo}_QC_Report.pdf`.
-
-The input folder has the following files:
-
 - `inputs.yaml` - All inputs self-contained in a format that Roslin likes, including paths to reference genomes, assay target/bait sets, known somatic hotspots, etc.
-
-- `settings` - Version information of Roslin pipeline and Roslin core
 
 - `${projNo}_request.txt` - Relevant information from the original iLabs request
 
@@ -70,6 +61,62 @@ The input folder has the following files:
 
 - `${projNo}_sample_data_clinical.txt` - Patient/sample data from the investigator
 
+### `$ROOT/log`
+
+- `cwltoil.log` - Records warnings and messages from the Toil workflow manager
+- `output-meta.json` - Metadata on all files generated and used by Toil
+- `run-results.json` - Indication of completed or failed steps of Roslin pipeline
+- `stderr.log` - Records warnings and failures
+- `stdout.log` - Records the stdout of Roslin pipeline progress
+
+### `$ROOT/maf`
+- `*.svs.pass.vep.maf` - Structural variants (SVs) in MAF format (IMPACT only)
+- `*.muts.maf` - Small substitutions and indels in MAF format. False positives have a non-PASS tag in the FILTER column, and “fillout” rows (allele counts per event in other samples) are tagged “None” in the Mutation_Status column.
+
+#### `$ROOT/portal`
+
+This directory contains the files used for upload to the portal and contain the exact same events displayed in the portal.
+
+- `data_mutations_extended.txt` - The subset of mutations that the portal will display. It starts with the events from the main results maf (`${projNo}.muts.maf`) and then applies the following filters:
+
+    - Remove silent aka synonymous muts
+
+    - Remove genes without Entrez IDs, usually non-coding genes
+
+    - Remove intronic splice region muts i.e. >2bp into introns
+
+    - For IMPACT/HemePACT runs, apply DMP cutoffs:
+	    - Allele Depth `>=8`
+		- VAF `>=5%` for non-hotspots, VAF `>=2%` for hotspots
+
+- `data_clinical.txt` - Clinical data per patient/sample to display in the portal
+
+- `data_CNA.txt` - Sample x Gene matrix listing discretized copy number alterations
+
+- `data_fusions.txt` - Shortlist of somatic structural variants (IMPACT only)
+
+- `${PI_UUID}_data_cna_hg19.seg` - Segmented copy-number data listing log-ratios. `${PI_UUID}` is the Roslin/Portal UUID for the project. _N.B._ this is differnt from $projNo
+
+- `case_lists` - Folder containing lists of sample IDs with meta-data for the portal
+
+- `meta_*.txt` - Metadata about the study and the files above that the portal needs
+
+### `$ROOT/qc`
+- `${projNo}_CutAdaptStats.txt` - Stats on paired end reads that needed trimming
+- `${projNo}_DiscordantHomAlleleFractions.txt` - Concordance of homozygous SNPs
+- `${projNo}_FingerprintSummary.txt` - Concordance of heterozygous SNPs
+- `${projNo}_UnexpectedMatches.txt` - Samples from different patients with concordance
+- `${projNo}_UnexpectedMismatches.txt` - Samples from same patient with discordance
+- `${projNo}_MajorContamination.txt` - Contamination check using heterozygous SNP VAFs
+- `${projNo}_MinorContamination.txt` - Contamination check using homozygous SNP VAFs
+- `${projNo}_GcBiasMetrics.txt` - Check if coverage varies much by GC content
+- `${projNo}_HsMetrics.txt` - Targeted library hybridization metrics per Picard
+- `${projNo}_InsertSizeMetrics_Histograms.txt` - Insert size distribution per sample
+- `${projNo}_markDuplicatesMetrics.txt` - Fragment duplication rates per Picard
+- `${projNo}_pre_recal_MeanQualityByCycle.txt` - quality scores before GATK BQSR
+- `${projNo}_post_recal_MeanQualityByCycle.txt` - quality scores after GATK BQSR
+- `${projNo}_ProjectSummary.txt` - Table of QC stats that have passed or failed
+- `${projNo}_SampleSummary.txt` - Table of successes/failures per sample
 
 ### `$ROOT/results`
 
@@ -123,17 +170,7 @@ Facets was run in a two pass mode: Pass (1) was to option purity estimates with 
 
 - `${projNo}.fusions.txt` - Filtered fusion calls. Calls were filtered to include fusions that are on a _white-list_ derived from OncoKB fusion1 (http://oncokb.org/api/v1/variants/lookup?variant=fusion) and _also_ have a precise breakpoint.
 
-### `$ROOT/output`
-
-The output folder contains a comprehensive set of output files from the pipeline; a verbose results folder.
-
-#### `$ROOT/output/maf`
-
-- `${sampleID}.svs.pass.vep.maf` - Structural variants (SVs) in MAF format (IMPACT only)
-
-- `${sampleID}.muts.maf` - Small substitutions and indels in MAF format. False positives have a non-PASS tag in the FILTER column, and “fillout” rows (allele counts per event in other samples) are tagged “None” in the Mutation_Status column.
-
-#### `$ROOT/output/vcf`
+#### `$ROOT/vcf`
 
 - `${sampleID}.vardict.vcf` - Substitutions and indels reported by VarDict in VCF format
 - `${sampleID}.mutect.{vcf,txt}` - A MuTect VCF plus its more detailed tab-delimited format
@@ -141,67 +178,6 @@ The output folder contains a comprehensive set of output files from the pipeline
 - `${sampleID}.svs.vcf` - Comprehensive VCF of SVs detected by Delly (IMPACT only)
 - `${sampleID}.svs.pass.vcf` - Shortlisted VCF of Delly SVs after some basic filtering
 
-#### `$ROOT/output/facets`
-
-- `${sampleID}_hisens.CNCF.png` - A plot for genome-wide integer copy-number (CN) per Facets
-- `${sampleID}_hisens.cncf.txt` - Stats per segment with sufficient data for CN estimation
-- `${sampleID}_hisens.seg` - Segmented copy-number data listing log-ratios
-- `${sampleID}_purity.*` - All the files above, for the run of facets that estimated purity
-
-#### `$ROOT/output/portal`
-
-This directory contains the files used for upload to the portal and contain the exact same events displayed in the portal.
-
-- `data_mutations_extended.txt` - The subset of mutations that the portal will display. It starts with the events from the main results maf (`${projNo}.muts.maf`) and then applies the following filters:
-
-    - Remove silent aka synonymous muts
-
-    - Remove genes without Entrez IDs, usually non-coding genes
-
-    - Remove intronic splice region muts i.e. >2bp into introns
-
-    - For IMPACT/HemePACT runs, apply DMP cutoffs:
-	    - Allele Depth `>=8`
-		- VAF `>=5%` for non-hotspots, VAF `>=2%` for hotspots
-
-- `data_clinical.txt` - Clinical data per patient/sample to display in the portal
-
-- `data_CNA.txt` - Sample x Gene matrix listing discretized copy number alterations
-
-- `data_fusions.txt` - Shortlist of somatic structural variants (IMPACT only)
-
-- `${PI_UUID}_data_cna_hg19.seg` - Segmented copy-number data listing log-ratios. `${PI_UUID}` is the Roslin/Portal UUID for the project. _N.B._ this is differnt from $projNo
-
-- `case_lists` - Folder containing lists of sample IDs with meta-data for the portal
-
-- `meta_*.txt` - Metadata about the study and the files above that the portal needs
-
-#### `$ROOT/output/qc`
-
-- `${projNo}_CutAdaptStats.txt` - Stats on paired end reads that needed trimming
-- `${projNo}_DiscordantHomAlleleFractions.txt` - Concordance of homozygous SNPs
-- `${projNo}_FingerprintSummary.txt` - Concordance of heterozygous SNPs
-- `${projNo}_UnexpectedMatches.txt` - Samples from different patients with concordance
-- `${projNo}_UnexpectedMismatches.txt` - Samples from same patient with discordance
-- `${projNo}_MajorContamination.txt` - Contamination check using heterozygous SNP VAFs
-- `${projNo}_MinorContamination.txt` - Contamination check using homozygous SNP VAFs
-- `${projNo}_GcBiasMetrics.txt` - Check if coverage varies much by GC content
-- `${projNo}_HsMetrics.txt` - Targeted library hybridization metrics per Picard
-- `${projNo}_InsertSizeMetrics_Histograms.txt` - Insert size distribution per sample
-- `${projNo}_markDuplicatesMetrics.txt` - Fragment duplication rates per Picard
-- `${projNo}_pre_recal_MeanQualityByCycle.txt` - quality scores before GATK BQSR
-- `${projNo}_post_recal_MeanQualityByCycle.txt` - quality scores after GATK BQSR
-- `${projNo}_ProjectSummary.txt` - Table of QC stats that have passed or failed
-- `${projNo}_SampleSummary.txt` - Table of successes/failures per sample
-
-
-#### `$ROOT/output/log`
-
-- `cwltoil.log` - Records warnings and messages from the Toil workflow manager
-- `output-meta.json` - Metadata on all files generated and used by Toil
-- `run-results.json` - Indication of completed or failed steps of Roslin pipeline
-- `stderr.log` - Records warnings and failures
-- `stdout.log` - Records the stdout of Roslin pipeline progress
 
 ### Version info
 
