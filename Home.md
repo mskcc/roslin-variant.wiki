@@ -1,3 +1,11 @@
-[Introduction to the Roslin Variant pipeline](https://github.com/mskcc/roslin-variant/wiki/About) - and also details about raw pipeline results, usually on Luna under `/ifs/res/pi/...`.
+Roslin is a **cancer informatics pipeline** maintained by the [Platform Informatics](https://ilab.mskcc.org/service_center/show_external/4165) group at the [Center for Molecular Oncology](https://www.mskcc.org/research-programs/molecular-oncology) (CMO). Its [workflow for targeted-variants](https://github.com/mskcc/roslin-variant) is capable of variant calling, annotation, and analysis of data from 341, 410, or 468 gene MSK-IMPACT assays [1], IMPACT+, HemePACT, and various exome capture kits. Additional workflows for xenograft, cell-free DNA, whole genome, and RNA-seq are planned for 2018.
+
+Roslin builds on prior work by the [Bioinformatics Core](https://www.mskcc.org/research-advantage/core-facilities/bioinformatics), [Clinical Bioinformatics](https://www.mskcc.org/msk-impact), and [Computational Oncology](https://www.mskcc.org/departments/epidemiology-biostatistics/computational-oncology) groups, and continues to rely on their accumulated experience and expertise, with emphasis on these features:
+
+Modular - Easily addon or replace sequence aligners, variant callers, false-positive filters, functional/clinical annotation, and analysis modules for manuscript-ready plots/tables.
+Reproducible - Retain all older versions and documentation in sufficient detail to reproduce published results, with zero dependencies on proprietary software or obfuscated methods.
+Portable - Install Roslin and process new datasets with minimal fuss on laptops, workstations, local compute clusters, or cloud compute servers.
+
+Most of these goals are accomplished using [UCSC's Toil](https://cgl.genomics.ucsc.edu/toil) [2], a cross-platform workflow management system that uses the [Common Workflow Language](https://www.commonwl.org) (CWL), a workflow definition standard promoted by the [Global Alliance for Genomics and Health](https://www.ga4gh.org) (GA4GH).
 
 [How to use results from Roslin v2.4](https://github.com/mskcc/roslin-variant/wiki/Roslin-Results-v2.4) - usually on Luna under `/ifs/res/analysis/...`.
