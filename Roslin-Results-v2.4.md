@@ -1,6 +1,6 @@
 ## Description of results from Roslin Variant v2.4
 
-The output of the Roslin pipeline consists of the following folders at the main project level. `$ROOT` is the path to the top of the output hierarchy and in that folder the output is organized as follows:
+Results delivered to investigators consists of the following folders at the main project level. `$ROOT` refers to the path to the top of the output hierarchy and in that folder, files/folders are organized as follows:
 
 - `$ROOT/results`: Primary results directory, most users should look here first.
 - `$ROOT/docs`: Documentation and pipeline parameters, settings versions.
