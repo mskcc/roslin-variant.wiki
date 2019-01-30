@@ -9,3 +9,6 @@ Portable - Install Roslin and process new datasets with minimal fuss on laptops,
 Most of these goals are accomplished using [UCSC's Toil](https://cgl.genomics.ucsc.edu/toil) [2], a cross-platform workflow management system that uses the [Common Workflow Language](https://www.commonwl.org) (CWL), a workflow definition standard promoted by the [Global Alliance for Genomics and Health](https://www.ga4gh.org) (GA4GH).
 
 [How to use results from Roslin v2.4](https://github.com/mskcc/roslin-variant/wiki/Roslin-Results-v2.4) - usually on Luna under `/ifs/res/analysis/...`.
+
+1. Cheng, D. T., Mitchell, T. N., Zehir, A., Shah, R. H., Benayed, R., Syed, A., ... & Brannon, A. R. (2015). Memorial Sloan Kettering-Integrated Mutation Profiling of Actionable Cancer Targets (MSK-IMPACT): a hybridization capture-based next-generation sequencing clinical assay for solid tumor molecular oncology. The Journal of molecular diagnostics, 17(3), 251-264.
+2. Vivian, J., Rao, A. A., Nothaft, F. A., Ketchum, C., Armstrong, J., Novak, A., … Paten, B. (2017). Toil enables reproducible, open source, big biomedical data analyses. Nature Biotechnology, 35(4), 314–316. http://doi.org/10.1038/nbt.3772
