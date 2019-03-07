@@ -3,7 +3,9 @@ Roslin is a **cancer informatics pipeline** maintained by the [Platform Informat
 Roslin builds on prior work by the [Bioinformatics Core](https://www.mskcc.org/research-advantage/core-facilities/bioinformatics), [Clinical Bioinformatics](https://www.mskcc.org/msk-impact), and [Computational Oncology](https://www.mskcc.org/departments/epidemiology-biostatistics/computational-oncology) groups, and continues to rely on their accumulated experience and expertise, with emphasis on these features:
 
 Modular - Easily addon or replace sequence aligners, variant callers, false-positive filters, functional/clinical annotation, and analysis modules for manuscript-ready plots/tables.
+
 Reproducible - Retain all older versions and documentation in sufficient detail to reproduce published results, with zero dependencies on proprietary software or obfuscated methods.
+
 Portable - Install Roslin and process new datasets with minimal fuss on laptops, workstations, local compute clusters, or cloud compute servers.
 
 Most of these goals are accomplished using [UCSC's Toil](https://cgl.genomics.ucsc.edu/toil) [2], a cross-platform workflow management system that uses the [Common Workflow Language](https://www.commonwl.org) (CWL), a workflow definition standard promoted by the [Global Alliance for Genomics and Health](https://www.ga4gh.org) (GA4GH).
