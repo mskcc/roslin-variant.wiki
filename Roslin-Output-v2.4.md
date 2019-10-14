@@ -1,4 +1,4 @@
-## Manifest of Roslin output files `v2.4.2`
+## Manifest of Roslin output files `v2.4`
 
 The output of the Roslin pipeline usually ends up under `/ifs/res/pi` in our research cluster, and consists of the following folders at the main project level. `$ROOT` is the path to the top of the output hierarchy and in that folder the output is organized as follows:
 
@@ -170,18 +170,18 @@ Facets was run in a two pass mode: Pass (1) was to option purity estimates with 
 ### Version info
 
 ~~~~bash
-export ROSLIN_PIPELINE_DESCRIPTION="Roslin Variant Pipeline v2.4.1"
+export ROSLIN_PIPELINE_DESCRIPTION="Roslin Variant Pipeline v2.4.2"
 
 # Roslin pipeline name/version
 export ROSLIN_PIPELINE_NAME="variant"
-export ROSLIN_PIPELINE_VERSION="2.4.1"
+export ROSLIN_PIPELINE_VERSION="2.4.2"
 
 # which version of Roslin Core is required?
-export ROSLIN_CORE_MIN_VERSION="2.0.5"
-export ROSLIN_CORE_MAX_VERSION="2.0.5"
+export ROSLIN_CORE_MIN_VERSION="2.0.6"
+export ROSLIN_CORE_MAX_VERSION="2.0.6"
 
 # cmo
-export ROSLIN_CMO_VERSION="1.9.10"
+export ROSLIN_CMO_VERSION="1.9.11"
 ~~~~
 
 ## Modules in the Roslin Targeted-Variants Workflow
