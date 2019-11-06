@@ -1,6 +1,6 @@
 ## Manifest of Roslin output files `v2.4`
 
-The output of the Roslin pipeline usually ends up under `/ifs/res/pi` in our research cluster, and consists of the following folders at the main project level. `$ROOT` is the path to the top of the output hierarchy and in that folder the output is organized as follows:
+The output of the Roslin pipeline usually ends up under `/ifs/res/pi` or `/juno/res/ci` in our research cluster, and consists of the following folders at the main project level. `$ROOT` is the path to the top of the output hierarchy and in that folder the output is organized as follows:
 
 - `$ROOT/analysis`: Analyst ready files with somatic mutations, SVs, CNAs
 - `$ROOT/bam`: BAM files with indices
